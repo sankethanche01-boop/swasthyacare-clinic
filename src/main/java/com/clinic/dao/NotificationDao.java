@@ -1,0 +1,83 @@
+package com.clinic.dao;
+
+import com.clinic.dto.NotificationAlert;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Date;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.util.List;
+
+@Repository
+public class NotificationDao {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public NotificationDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    /**
+     * Marks scheduled reminders due today or earlier as SENT (called by background scheduler).
+     */
+    public int markDueRemindersAsSent(LocalDate today) {
+        String sql = "UPDATE Notification n "
+                + "INNER JOIN Appointment a ON n.appointment_id = a.appointment_id "
+                + "SET n.status = 'SENT' "
+                + "WHERE n.status = 'SCHEDULED' "
+                + "  AND n.scheduled_date <= ? "
+                + "  AND a.status = 'BOOKED'";
+        return jdbcTemplate.update(sql, Date.valueOf(today));
+    }
+
+    public List<NotificationAlert> findUpcomingAlerts(int lookaheadDays, String emailFilter) {
+        LocalDate endDate = LocalDate.now().plusDays(lookaheadDays);
+        LocalDate today = LocalDate.now();
+
+        boolean hasEmail = emailFilter != null && !emailFilter.isBlank();
+        String sql = "SELECT n.notification_id, n.appointment_id, "
+                + "CONCAT(p.first_name, ' ', p.last_name) AS patient_name, p.email AS patient_email, "
+                + "CONCAT('Dr. ', d.first_name, ' ', d.last_name) AS doctor_name, "
+                + "s.specialty_name, d.room_number, a.start_time, n.scheduled_date, n.message, n.status "
+                + "FROM Notification n "
+                + "INNER JOIN Appointment a ON n.appointment_id = a.appointment_id "
+                + "INNER JOIN Patient p ON n.patient_id = p.patient_id "
+                + "INNER JOIN Doctor d ON a.doctor_id = d.doctor_id "
+                + "INNER JOIN Specialty s ON d.specialty_id = s.specialty_id "
+                + "WHERE a.status = 'BOOKED' "
+                + "  AND n.scheduled_date <= ? "
+                + (hasEmail ? "  AND LOWER(p.email) = LOWER(?) " : "")
+                + "ORDER BY (n.scheduled_date <= ?) DESC, a.start_time ASC "
+                + "LIMIT 30";
+
+        Object[] params = hasEmail
+                ? new Object[]{Date.valueOf(endDate), emailFilter.trim(), Date.valueOf(today)}
+                : new Object[]{Date.valueOf(endDate), Date.valueOf(today)};
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            NotificationAlert alert = new NotificationAlert();
+            alert.setNotificationId(rs.getInt("notification_id"));
+            alert.setAppointmentId(rs.getInt("appointment_id"));
+            alert.setPatientName(rs.getString("patient_name"));
+            alert.setPatientEmail(rs.getString("patient_email"));
+            alert.setDoctorName(rs.getString("doctor_name"));
+            alert.setSpecialtyName(rs.getString("specialty_name"));
+            alert.setRoomNumber(rs.getString("room_number"));
+            Timestamp start = rs.getTimestamp("start_time");
+            alert.setAppointmentStartTime(start != null ? start.toLocalDateTime() : null);
+            Date sched = rs.getDate("scheduled_date");
+            LocalDate scheduledDate = sched != null ? sched.toLocalDate() : null;
+            alert.setScheduledDate(scheduledDate);
+            alert.setMessage(rs.getString("message"));
+            alert.setStatus(rs.getString("status"));
+            alert.setDueToday(scheduledDate != null && !scheduledDate.isAfter(today));
+            return alert;
+        }, params);
+    }
+
+    public int markAsRead(Integer notificationId) {
+        String sql = "UPDATE Notification SET status = 'READ' WHERE notification_id = ?";
+        return jdbcTemplate.update(sql, notificationId);
+    }
+}

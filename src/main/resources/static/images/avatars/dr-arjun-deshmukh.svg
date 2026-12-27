@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Dr. Arjun Deshmukh">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E7F2F1"/>
+      <stop offset="100%" stop-color="#D7E6E4"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg6)"/>
+  <circle cx="48" cy="52" r="40" fill="#0F766E" opacity="0.08"/>
+  <path d="M52 240c4-46 34-68 68-68s64 22 68 68z" fill="#FFFFFF"/>
+  <path d="M98 172l22 44 22-44z" fill="#7FA69E"/>
+  <circle cx="120" cy="112" r="44" fill="#CE976F"/>
+  <path d="M76 105c2-27 20-45 44-45s42 18 44 45c-10-14-24-20-44-20s-34 6-44 20z" fill="#252120"/>
+  <path d="M84 128c6 22 20 30 36 30s30-8 36-30c-10 12-22 18-36 18s-26-6-36-18z" fill="#252120" opacity="0.72"/>
+  <circle cx="104" cy="111" r="4" fill="#252120"/>
+  <circle cx="136" cy="111" r="4" fill="#252120"/>
+  <path d="M104 134c7 6 25 6 32 0" stroke="#F8E2D4" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M88 182c0 24 14 40 32 40s32-16 32-40" stroke="#0F766E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="152" cy="204" r="8" fill="#0F766E"/>
+  <text x="120" y="229" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F766E">AD · ENT</text>
+</svg>

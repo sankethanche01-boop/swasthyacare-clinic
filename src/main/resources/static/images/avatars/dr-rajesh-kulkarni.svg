@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Dr. Rajesh Kulkarni">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6F4F1"/>
+      <stop offset="100%" stop-color="#CFE7E2"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg1)"/>
+  <circle cx="195" cy="48" r="46" fill="#0F766E" opacity="0.08"/>
+  <path d="M52 240c4-46 34-68 68-68s64 22 68 68z" fill="#FFFFFF"/>
+  <path d="M98 172l22 44 22-44z" fill="#5B8599"/>
+  <path d="M94 170c10 18 14 48 16 70H78c2-24 6-52 16-70z" fill="#F4F8F7"/>
+  <path d="M146 170c-10 18-14 48-16 70h32c-2-24-6-52-16-70z" fill="#F4F8F7"/>
+  <circle cx="120" cy="112" r="44" fill="#C9936B"/>
+  <path d="M76 106c0-28 20-46 44-46s44 18 44 46c-8-14-20-20-44-20s-36 6-44 20z" fill="#2A2624"/>
+  <path d="M100 132c8 9 32 9 40 0" stroke="#7A452D" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <circle cx="104" cy="112" r="4" fill="#2A2624"/>
+  <circle cx="136" cy="112" r="4" fill="#2A2624"/>
+  <path d="M88 182c0 24 14 40 32 40s32-16 32-40" stroke="#0F766E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="152" cy="204" r="8" fill="#0F766E"/>
+  <text x="120" y="229" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F766E">RK · Orthopedics</text>
+</svg>

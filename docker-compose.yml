@@ -1,0 +1,50 @@
+# ==============================================================================
+# SwasthyaCare Clinic — 24x7 Full Stack (MySQL 8.0 + Spring Boot 4.2.1)
+# Usage: docker compose up --build -d
+# Open:  http://localhost:8080  (Login: http://localhost:8080/login.html)
+# ==============================================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: swasthyacare-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-clinic_root_123}
+      MYSQL_DATABASE: clinic_management
+      TZ: Asia/Kolkata
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./schema_and_seed.sql:/docker-entrypoint-initdb.d/01_schema_and_seed.sql:ro
+      - ./schema_update.sql:/docker-entrypoint-initdb.d/02_schema_update.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-clinic_root_123}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: swasthyacare-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: clinic_management
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-clinic_root_123}
+      TZ: Asia/Kolkata
+    ports:
+      - "8080:8080"
+    volumes:
+      - prescription_uploads:/app/uploads/prescriptions
+
+volumes:
+  mysql_data:
+  prescription_uploads:

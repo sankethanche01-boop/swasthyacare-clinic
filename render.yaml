@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: swasthyacare-clinic
+    runtime: docker
+    plan: free
+    healthCheckPath: /login.html
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: TZ
+        value: Asia/Kolkata
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:+UseContainerSupport -Xmx320m -Xms128m

@@ -1,0 +1,6 @@
+target/
+uploads/
+.git/
+dbms_assignments/
+*.log
+*.md

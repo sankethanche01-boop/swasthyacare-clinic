@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Dr. Siddharth Rao">
+  <defs>
+    <linearGradient id="bg7" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F1E6"/>
+      <stop offset="100%" stop-color="#DBEAE7"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#bg7)"/>
+  <circle cx="192" cy="54" r="42" fill="#0F766E" opacity="0.08"/>
+  <path d="M52 240c4-46 34-68 68-68s64 22 68 68z" fill="#FFFFFF"/>
+  <path d="M98 172l22 44 22-44z" fill="#C9BA9B"/>
+  <circle cx="120" cy="112" r="44" fill="#D59F76"/>
+  <path d="M76 105c2-27 20-45 44-45s42 18 44 45c-8-16-22-22-44-22s-36 6-44 22z" fill="#2A2422"/>
+  <circle cx="104" cy="112" r="4" fill="#2A2422"/>
+  <circle cx="136" cy="112" r="4" fill="#2A2422"/>
+  <path d="M100 132c9 9 31 9 40 0" stroke="#854832" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+  <path d="M88 182c0 24 14 40 32 40s32-16 32-40" stroke="#0F766E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="152" cy="204" r="8" fill="#0F766E"/>
+  <text x="120" y="229" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F766E">SR · Family Med</text>
+</svg>

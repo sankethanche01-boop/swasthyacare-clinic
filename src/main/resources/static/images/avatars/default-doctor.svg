@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Doctor Avatar">
+  <rect width="240" height="240" rx="28" fill="#E6F4F1"/>
+  <path d="M52 240c4-46 34-68 68-68s64 22 68 68z" fill="#FFFFFF"/>
+  <circle cx="120" cy="108" r="42" fill="#0F766E" opacity="0.22"/>
+  <path d="M120 78v60M90 108h60" stroke="#0F766E" stroke-width="10" stroke-linecap="round"/>
+  <text x="120" y="220" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0F766E">SwasthyaCare MD</text>
+</svg>
