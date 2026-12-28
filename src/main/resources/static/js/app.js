@@ -267,7 +267,7 @@
         state.currentUser = user;
         if (user) {
             localStorage.setItem('clinic_user', JSON.stringify(user));
-            $('openAuthModalBtn').classList.add('hidden');
+            $('guestAuthBtns').classList.add('hidden');
             $('userChip').classList.remove('hidden');
             $('navUserName').textContent = user.name;
             const roleEl = $('navUserRole');
@@ -275,7 +275,7 @@
             roleEl.classList.toggle('doctor', user.role === 'DOCTOR');
         } else {
             localStorage.removeItem('clinic_user');
-            $('openAuthModalBtn').classList.remove('hidden');
+            $('guestAuthBtns').classList.remove('hidden');
             $('userChip').classList.add('hidden');
             $('navApptCount').classList.add('hidden');
         }
@@ -301,10 +301,14 @@
     }
 
     function openAuthModal(role = 'PATIENT', mode = 'login') {
+        if (mode === 'register') {
+            window.location.href = '/register.html';
+            return;
+        }
         const next = (role === 'PATIENT' && $('viewAppointments') && !$('viewAppointments').classList.contains('hidden'))
             ? '&next=appointments'
             : '';
-        window.location.href = `/login.html?role=${encodeURIComponent(role)}&mode=${encodeURIComponent(mode)}${next}`;
+        window.location.href = `/login.html?role=${encodeURIComponent(role)}${next}`;
     }
 
     async function handleLogout() {

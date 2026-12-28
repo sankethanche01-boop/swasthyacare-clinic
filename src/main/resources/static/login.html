@@ -10,7 +10,7 @@
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/svg+xml" href="/images/app-icon.svg">
     <link rel="apple-touch-icon" href="/images/app-icon.svg">
-    <title>Sign In — SwasthyaCare Multi-Specialty Clinic</title>
+    <title>Login — SwasthyaCare Multi-Specialty Clinic</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
@@ -32,7 +32,10 @@
                 <small>Multi-Specialty Clinic</small>
             </span>
         </a>
-        <a href="/" class="btn btn-soft btn-sm">&larr; Back to Clinic Home</a>
+        <div class="nav-actions">
+            <a href="/register.html" class="btn btn-soft btn-sm" style="text-decoration:none;">Create Account</a>
+            <a href="/" class="btn btn-primary btn-sm" style="text-decoration:none;">&larr; Home</a>
+        </div>
     </div>
 </header>
 
@@ -41,11 +44,11 @@
 
         <!-- Left Warm Welcome Panel -->
         <aside class="auth-aside">
-            <span class="hero-eyebrow">Patient &amp; Clinician Portal</span>
+            <span class="hero-eyebrow">Patient &amp; Clinician Login</span>
             <h1>Your care, all in one calm place</h1>
             <p class="auth-aside-sub">
-                Sign in with your mobile number or Gmail to manage multiple consultation slots,
-                view digital prescriptions, or open your Doctor Dashboard.
+                Sign in with your mobile number or Gmail to view all your booked slots,
+                download digital prescriptions, or open your Doctor Dashboard.
             </p>
 
             <div class="auth-highlights">
@@ -72,7 +75,7 @@
                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.4 1.5" stroke-linecap="round"/></svg>
                     </span>
                     <div>
-                        <strong>Gentle visit reminders</strong>
+                        <strong>Gentle 24×7 reminders</strong>
                         <small>Alerts for your consultation date, time, and suite room number.</small>
                     </div>
                 </div>
@@ -83,113 +86,68 @@
             </div>
         </aside>
 
-        <!-- Right Dedicated Sign In / Register Card -->
-        <section class="auth-card" aria-label="Authentication form">
+        <!-- Right Dedicated Sign In Card -->
+        <section class="auth-card" aria-label="Sign in form">
             <div class="auth-card-head">
                 <h2>Welcome back</h2>
-                <p>Choose your role to sign in or create a new patient account with OTP.</p>
+                <p>Choose your role and enter your mobile number or Gmail to sign in.</p>
             </div>
 
-            <!-- Role Switcher -->
+            <!-- Role Switcher (Patient Login vs Doctor Login) -->
             <div class="role-switcher" role="tablist" aria-label="Select account role">
-                <button type="button" class="role-tab active" data-role="PATIENT" id="authRolePatient">Patient Login / Register</button>
+                <button type="button" class="role-tab active" data-role="PATIENT" id="authRolePatient">Patient Login</button>
                 <button type="button" class="role-tab" data-role="DOCTOR" id="authRoleDoctor">Doctor Login</button>
             </div>
 
             <div id="authErrorBanner" class="alert-banner alert-error hidden" role="alert"></div>
-            <div id="authOtpBanner" class="alert-banner alert-success hidden" role="status"></div>
 
-            <!-- PATIENT PANEL -->
-            <div id="authPatientPanel">
-                <div class="sub-tabs">
-                    <button type="button" class="sub-tab active" data-mode="login" id="patientSubLogin">Login</button>
-                    <button type="button" class="sub-tab" data-mode="register" id="patientSubRegister">Register with OTP</button>
+            <!-- PATIENT LOGIN -->
+            <form id="patientLoginForm" class="stack-form">
+                <div class="form-field">
+                    <label for="patLoginIdentifier">Mobile Number or Gmail *</label>
+                    <input type="text" id="patLoginIdentifier" autocomplete="username" required placeholder="e.g., 9845011101 or rahul.verma@example.in">
+                </div>
+                <div class="form-field">
+                    <label for="patLoginPassword">Password *</label>
+                    <input type="password" id="patLoginPassword" autocomplete="current-password" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary full-width" id="patLoginSubmitBtn">Sign In as Patient</button>
+
+                <div class="demo-box">
+                    <span>Quick demo patient (click to fill):</span>
+                    <div class="demo-box-actions">
+                        <button type="button" class="sample-chip" id="fillDemoPatientEmail">rahul.verma@example.in</button>
+                        <button type="button" class="sample-chip" id="fillDemoPatientPhone">9845011101</button>
+                    </div>
+                    <small>Default password: <code>patient123</code></small>
                 </div>
 
-                <!-- Patient Login -->
-                <form id="patientLoginForm" class="stack-form">
-                    <div class="form-field">
-                        <label for="patLoginIdentifier">Mobile Number or Gmail *</label>
-                        <input type="text" id="patLoginIdentifier" autocomplete="username" required placeholder="e.g., 9845011101 or rahul.verma@example.in">
-                    </div>
-                    <div class="form-field">
-                        <label for="patLoginPassword">Password *</label>
-                        <input type="password" id="patLoginPassword" autocomplete="current-password" required placeholder="Enter your password">
-                    </div>
-                    <button type="submit" class="btn btn-primary full-width" id="patLoginSubmitBtn">Sign In as Patient</button>
+                <div class="auth-switch-footer">
+                    New patient? <a href="/register.html">Create a free account &rarr;</a>
+                </div>
+            </form>
 
-                    <div class="demo-box">
-                        <span>Quick demo patient (click to fill):</span>
-                        <div class="demo-box-actions">
-                            <button type="button" class="sample-chip" id="fillDemoPatientEmail">rahul.verma@example.in</button>
-                            <button type="button" class="sample-chip" id="fillDemoPatientPhone">9845011101</button>
-                        </div>
-                        <small>Default password: <code>patient123</code> · New user? Use <strong>Register with OTP</strong> above.</small>
-                    </div>
-                </form>
+            <!-- DOCTOR LOGIN -->
+            <form id="doctorLoginForm" class="stack-form hidden">
+                <div class="form-field">
+                    <label for="docLoginIdentifier">Doctor Mobile Number or Gmail *</label>
+                    <input type="text" id="docLoginIdentifier" autocomplete="username" required placeholder="e.g., 9820111201 or rajesh.kulkarni@swasthyacare.in">
+                </div>
+                <div class="form-field">
+                    <label for="docLoginPassword">Password *</label>
+                    <input type="password" id="docLoginPassword" autocomplete="current-password" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary full-width" id="docLoginSubmitBtn">Sign In to Doctor Dashboard</button>
 
-                <!-- Patient Register with OTP -->
-                <form id="patientRegisterForm" class="form-grid hidden">
-                    <div class="form-field span-2">
-                        <label for="regFullName">Full Name *</label>
-                        <input type="text" id="regFullName" required placeholder="e.g., Aarohi Verma">
+                <div class="demo-box">
+                    <span>Quick demo doctor (click to fill):</span>
+                    <div class="demo-box-actions">
+                        <button type="button" class="sample-chip" id="fillDemoDoctorEmail">Dr. Rajesh Kulkarni (Email)</button>
+                        <button type="button" class="sample-chip" id="fillDemoDoctorPhone">9820111201 (Mobile)</button>
                     </div>
-                    <div class="form-field">
-                        <label for="regEmail">Gmail / Email *</label>
-                        <input type="email" id="regEmail" required placeholder="name@gmail.com">
-                    </div>
-                    <div class="form-field">
-                        <label for="regPhone">Mobile Number *</label>
-                        <input type="tel" id="regPhone" maxlength="16" required placeholder="9876543210">
-                    </div>
-                    <div class="form-field">
-                        <label for="regDob">Date of Birth *</label>
-                        <input type="date" id="regDob" required>
-                    </div>
-                    <div class="form-field">
-                        <label for="regCity">City</label>
-                        <input type="text" id="regCity" placeholder="e.g., Pune">
-                    </div>
-                    <div class="form-field span-2">
-                        <label for="regPassword">Create Password (min 6 chars) *</label>
-                        <input type="password" id="regPassword" minlength="6" autocomplete="new-password" required placeholder="Choose a secure password">
-                    </div>
-                    <div class="form-field span-2">
-                        <label for="regOtpInput">6-Digit OTP Verification *</label>
-                        <div class="otp-row">
-                            <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" required>
-                            <button type="button" class="btn btn-soft" id="sendOtpBtn">Send OTP</button>
-                        </div>
-                    </div>
-                    <div class="span-2">
-                        <button type="submit" class="btn btn-primary full-width" id="regSubmitBtn">Verify &amp; Register</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- DOCTOR PANEL -->
-            <div id="authDoctorPanel" class="hidden">
-                <form id="doctorLoginForm" class="stack-form">
-                    <div class="form-field">
-                        <label for="docLoginIdentifier">Doctor Mobile Number or Gmail *</label>
-                        <input type="text" id="docLoginIdentifier" autocomplete="username" required placeholder="e.g., 9820111201 or rajesh.kulkarni@swasthyacare.in">
-                    </div>
-                    <div class="form-field">
-                        <label for="docLoginPassword">Password *</label>
-                        <input type="password" id="docLoginPassword" autocomplete="current-password" required placeholder="Enter your password">
-                    </div>
-                    <button type="submit" class="btn btn-primary full-width" id="docLoginSubmitBtn">Sign In to Doctor Dashboard</button>
-
-                    <div class="demo-box">
-                        <span>Quick demo doctor (click to fill):</span>
-                        <div class="demo-box-actions">
-                            <button type="button" class="sample-chip" id="fillDemoDoctorEmail">Dr. Rajesh Kulkarni (Email)</button>
-                            <button type="button" class="sample-chip" id="fillDemoDoctorPhone">9820111201 (Mobile)</button>
-                        </div>
-                        <small>Default password: <code>doctor123</code></small>
-                    </div>
-                </form>
-            </div>
+                    <small>Default password: <code>doctor123</code></small>
+                </div>
+            </form>
         </section>
 
     </div>

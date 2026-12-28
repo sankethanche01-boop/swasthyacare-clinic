@@ -73,8 +73,11 @@
                 </div>
             </div>
 
-            <!-- Guest Auth Trigger (separate login page) -->
-            <a href="/login.html" class="btn btn-primary btn-sm" id="openAuthModalBtn" style="text-decoration:none;">Login / Register</a>
+            <!-- Guest Auth Triggers (separate Login & Create Account pages) -->
+            <div class="guest-auth-btns" id="guestAuthBtns">
+                <a href="/login.html" class="btn btn-soft btn-sm" id="openLoginBtn" style="text-decoration:none;">Login</a>
+                <a href="/register.html" class="btn btn-primary btn-sm" id="openRegisterBtn" style="text-decoration:none;">Create Account</a>
+            </div>
 
             <!-- Logged-in User Chip + Logout -->
             <div class="user-chip hidden" id="userChip">

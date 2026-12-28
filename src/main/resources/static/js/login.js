@@ -1,5 +1,5 @@
 /* ==============================================================================
-   SwasthyaCare Clinic — Dedicated Login & OTP Registration Page Controller
+   SwasthyaCare Clinic — Dedicated Login Page Controller (Patient & Doctor)
    ============================================================================== */
 
 (() => {
@@ -10,51 +10,46 @@
     const nextParam = params.get('next') || '';
 
     document.addEventListener('DOMContentLoaded', () => {
-        $('regDob').max = formatDateISO(new Date());
+        // Redirect old ?mode=register links cleanly to the separate Create Account page
+        if ((params.get('mode') || '').toLowerCase() === 'register') {
+            window.location.replace('/register.html');
+            return;
+        }
+
         bindEvents();
 
         const requestedRole = (params.get('role') || 'PATIENT').toUpperCase();
-        const requestedMode = (params.get('mode') || 'login').toLowerCase();
         switchRole(requestedRole === 'DOCTOR' ? 'DOCTOR' : 'PATIENT');
-        if (requestedRole !== 'DOCTOR') {
-            switchPatientMode(requestedMode === 'register' ? 'register' : 'login');
-        }
 
-        // If already logged in, redirect straight to their workspace
         checkExistingSession();
     });
 
     function bindEvents() {
         $('authRolePatient').addEventListener('click', () => switchRole('PATIENT'));
         $('authRoleDoctor').addEventListener('click', () => switchRole('DOCTOR'));
-        $('patientSubLogin').addEventListener('click', () => switchPatientMode('login'));
-        $('patientSubRegister').addEventListener('click', () => switchPatientMode('register'));
 
         $('patientLoginForm').addEventListener('submit', handlePatientLogin);
         $('doctorLoginForm').addEventListener('submit', handleDoctorLogin);
-        $('sendOtpBtn').addEventListener('click', handleSendOtp);
-        $('patientRegisterForm').addEventListener('submit', handlePatientRegister);
 
-        // Quick demo autofill buttons
         $('fillDemoPatientEmail').addEventListener('click', () => {
             $('patLoginIdentifier').value = 'rahul.verma@example.in';
             $('patLoginPassword').value = 'patient123';
-            clearBanners();
+            clearError();
         });
         $('fillDemoPatientPhone').addEventListener('click', () => {
             $('patLoginIdentifier').value = '9845011101';
             $('patLoginPassword').value = 'patient123';
-            clearBanners();
+            clearError();
         });
         $('fillDemoDoctorEmail').addEventListener('click', () => {
             $('docLoginIdentifier').value = 'rajesh.kulkarni@swasthyacare.in';
             $('docLoginPassword').value = 'doctor123';
-            clearBanners();
+            clearError();
         });
         $('fillDemoDoctorPhone').addEventListener('click', () => {
             $('docLoginIdentifier').value = '9820111201';
             $('docLoginPassword').value = 'doctor123';
-            clearBanners();
+            clearError();
         });
     }
 
@@ -72,100 +67,26 @@
     }
 
     function switchRole(role) {
-        clearBanners();
+        clearError();
         $('authRolePatient').classList.toggle('active', role === 'PATIENT');
         $('authRoleDoctor').classList.toggle('active', role === 'DOCTOR');
-        $('authPatientPanel').classList.toggle('hidden', role !== 'PATIENT');
-        $('authDoctorPanel').classList.toggle('hidden', role !== 'DOCTOR');
-    }
-
-    function switchPatientMode(mode) {
-        clearBanners();
-        $('patientSubLogin').classList.toggle('active', mode === 'login');
-        $('patientSubRegister').classList.toggle('active', mode === 'register');
-        $('patientLoginForm').classList.toggle('hidden', mode !== 'login');
-        $('patientRegisterForm').classList.toggle('hidden', mode !== 'register');
+        $('patientLoginForm').classList.toggle('hidden', role !== 'PATIENT');
+        $('doctorLoginForm').classList.toggle('hidden', role !== 'DOCTOR');
     }
 
     function showError(msg) {
-        $('authOtpBanner').classList.add('hidden');
         const el = $('authErrorBanner');
         el.textContent = msg;
         el.classList.remove('hidden');
     }
 
-    function showSuccess(msg) {
+    function clearError() {
         $('authErrorBanner').classList.add('hidden');
-        const el = $('authOtpBanner');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-    }
-
-    function clearBanners() {
-        $('authErrorBanner').classList.add('hidden');
-        $('authOtpBanner').classList.add('hidden');
-    }
-
-    async function handleSendOtp() {
-        clearBanners();
-        const phone = $('regPhone').value.trim();
-        const email = $('regEmail').value.trim();
-        const identifier = phone || email;
-        if (!identifier) {
-            showError('Please enter your mobile number or Gmail before requesting an OTP.');
-            return;
-        }
-        const btn = $('sendOtpBtn');
-        btn.disabled = true;
-        btn.textContent = 'Sending…';
-        try {
-            const res = await apiJson('/api/auth/send-otp', {
-                method: 'POST',
-                body: JSON.stringify({ identifier, email, phone })
-            });
-            showSuccess(`Demo OTP sent: ${res.demoOtp} (valid for ${res.expiresInMinutes} mins — also logged in server console)`);
-            $('regOtpInput').focus();
-        } catch (err) {
-            showError(err.message);
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Send OTP';
-        }
-    }
-
-    async function handlePatientRegister(e) {
-        e.preventDefault();
-        clearBanners();
-        const btn = $('regSubmitBtn');
-        btn.disabled = true;
-        btn.textContent = 'Verifying…';
-        try {
-            const user = await apiJson('/api/auth/register-patient', {
-                method: 'POST',
-                body: JSON.stringify({
-                    fullName: $('regFullName').value.trim(),
-                    email: $('regEmail').value.trim(),
-                    phone: $('regPhone').value.trim(),
-                    dateOfBirth: $('regDob').value,
-                    city: $('regCity').value.trim(),
-                    password: $('regPassword').value,
-                    otpCode: $('regOtpInput').value.trim()
-                })
-            });
-            localStorage.setItem('clinic_user', JSON.stringify(user));
-            showSuccess(`Welcome, ${user.name}! Redirecting to SwasthyaCare…`);
-            setTimeout(() => { window.location.href = '/'; }, 500);
-        } catch (err) {
-            showError(err.message);
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Verify & Register';
-        }
     }
 
     async function handlePatientLogin(e) {
         e.preventDefault();
-        clearBanners();
+        clearError();
         const btn = $('patLoginSubmitBtn');
         btn.disabled = true;
         btn.textContent = 'Signing in…';
@@ -189,7 +110,7 @@
 
     async function handleDoctorLogin(e) {
         e.preventDefault();
-        clearBanners();
+        clearError();
         const btn = $('docLoginSubmitBtn');
         btn.disabled = true;
         btn.textContent = 'Signing in…';
@@ -220,7 +141,7 @@
                 ...options
             });
         } catch {
-            const err = new Error('Unable to connect to the clinic server right now. Please confirm http://localhost:8080 is running and try again.');
+            const err = new Error('Unable to connect to the clinic server right now. Please try again.');
             err.status = 0;
             throw err;
         }
@@ -235,12 +156,5 @@
             throw err;
         }
         return data;
-    }
-
-    function formatDateISO(date) {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, '0');
-        const d = String(date.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
     }
 })();

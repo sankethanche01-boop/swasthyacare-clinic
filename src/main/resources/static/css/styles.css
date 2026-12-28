@@ -2217,6 +2217,31 @@ button, input, textarea {
     font-weight: 600;
 }
 
+.guest-auth-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.auth-switch-footer {
+    margin-top: 1.05rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.86rem;
+    color: var(--muted);
+}
+
+.auth-switch-footer a {
+    color: var(--teal-700);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch-footer a:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 880px) {
     .auth-split {
         grid-template-columns: 1fr;
