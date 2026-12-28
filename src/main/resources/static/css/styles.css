@@ -2242,6 +2242,100 @@ button, input, textarea {
     text-decoration: underline;
 }
 
+/* ==================== UNIFIED SINGLE-URL 3-STEP FLOW ==================== */
+.gate-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, #EDF6F4 0%, #FAF9F6 55%, #F3EFE7 100%);
+}
+
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.gate-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--cream);
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    color: var(--subtle);
+    font-weight: 600;
+}
+
+.gate-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+
+.gate-step strong {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--subtle);
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.7rem;
+}
+
+.gate-step.active {
+    color: var(--teal-800);
+}
+
+.gate-step.active strong {
+    background: var(--teal-700);
+    color: #fff;
+}
+
+.gate-step.done {
+    color: var(--teal-700);
+}
+
+.gate-step.done strong {
+    background: var(--green-bg);
+    color: var(--green-fg);
+}
+
+.gate-sep {
+    color: #94A3B8;
+}
+
+.inline-link-btn {
+    border: none;
+    background: transparent;
+    color: var(--teal-700);
+    font-weight: 600;
+    font-size: inherit;
+    padding: 0;
+    cursor: pointer;
+}
+
+.inline-link-btn:hover {
+    text-decoration: underline;
+}
+
+.link-dot {
+    margin: 0 0.4rem;
+    color: var(--subtle);
+}
+
+@media (max-width: 760px) {
+    .gate-steps {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        font-size: 0.72rem;
+    }
+}
+
 @media (max-width: 880px) {
     .auth-split {
         grid-template-columns: 1fr;

@@ -77,8 +77,11 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/login").setViewName("forward:/login.html");
-        registry.addViewController("/register").setViewName("forward:/register.html");
-        registry.addViewController("/account").setViewName("forward:/register.html");
+        // Unified single-URL flow: all entry paths serve index.html (Create Account -> Login -> Home)
+        registry.addViewController("/login").setViewName("forward:/index.html");
+        registry.addViewController("/login.html").setViewName("forward:/index.html");
+        registry.addViewController("/register").setViewName("forward:/index.html");
+        registry.addViewController("/register.html").setViewName("forward:/index.html");
+        registry.addViewController("/account").setViewName("forward:/index.html");
     }
 }

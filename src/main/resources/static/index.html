@@ -14,9 +14,265 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css?v=20261228">
+    <link rel="stylesheet" href="/css/styles.css?v=20261229">
 </head>
 <body>
+
+<!-- ==================== SCREEN 1: CREATE ACCOUNT INTERFACE ==================== -->
+<div id="screenRegister" class="gate-screen hidden" aria-label="Create Account">
+    <header class="navbar" role="banner">
+        <div class="container navbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none">
+                        <rect width="36" height="36" rx="11" fill="#0F766E"/>
+                        <path d="M18 9v18M9 18h18" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>SwasthyaCare</strong>
+                    <small>Multi-Specialty Clinic</small>
+                </span>
+            </div>
+            <div class="gate-steps" aria-label="Onboarding steps">
+                <span class="gate-step active"><strong>1</strong> Create Account</span>
+                <span class="gate-sep" aria-hidden="true">&rsaquo;</span>
+                <span class="gate-step"><strong>2</strong> Login</span>
+                <span class="gate-sep" aria-hidden="true">&rsaquo;</span>
+                <span class="gate-step"><strong>3</strong> Home</span>
+            </div>
+            <div class="nav-actions">
+                <button type="button" class="btn btn-soft btn-sm" id="goToLoginFromRegTopBtn">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-page-main">
+        <div class="container auth-split">
+            <aside class="auth-aside">
+                <span class="hero-eyebrow">Step 1 of 3 · New Patient Registration</span>
+                <h1>Create your SwasthyaCare account</h1>
+                <p class="auth-aside-sub">
+                    Verify your mobile number or Gmail with a quick 6-digit OTP, then sign in
+                    to enter the 24×7 clinic home page.
+                </p>
+                <div class="auth-highlights">
+                    <div class="auth-highlight-item">
+                        <span class="auth-hi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3l6 2.5v4.5c0 3.7-2.6 6.4-6 7.5-3.4-1.1-6-3.8-6-7.5V5.5L10 3z"/></svg>
+                        </span>
+                        <div>
+                            <strong>Quick OTP verification</strong>
+                            <small>Demo 6-digit OTP appears right on screen for instant testing.</small>
+                        </div>
+                    </div>
+                    <div class="auth-highlight-item">
+                        <span class="auth-hi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10h12M10 4v12" stroke-linecap="round"/></svg>
+                        </span>
+                        <div>
+                            <strong>24×7 multi-doctor booking</strong>
+                            <small>Schedule across Orthopedics, Dermatology, Cardiology, Pediatrics &amp; ENT.</small>
+                        </div>
+                    </div>
+                    <div class="auth-highlight-item">
+                        <span class="auth-hi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 8l7 4 7-4"/></svg>
+                        </span>
+                        <div>
+                            <strong>Digital prescriptions &amp; reminders</strong>
+                            <small>Keep all appointments, receipts, and prescriptions in one place.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="auth-hours-note">Open 24×7 · 365 Days · Secure BCrypt sign-in</div>
+            </aside>
+
+            <section class="auth-card" aria-label="Create patient account form">
+                <div class="auth-card-head">
+                    <h2>Create Patient Account</h2>
+                    <p>Step 1: Enter your details and verify the 6-digit OTP.</p>
+                </div>
+
+                <div id="gateRegError" class="alert-banner alert-error hidden" role="alert"></div>
+                <div id="gateRegSuccess" class="alert-banner alert-success hidden" role="status"></div>
+
+                <form id="gateRegisterForm" class="form-grid">
+                    <div class="form-field span-2">
+                        <label for="gateRegFullName">Full Name *</label>
+                        <input type="text" id="gateRegFullName" required maxlength="100" placeholder="e.g., Aarohi Verma">
+                    </div>
+                    <div class="form-field">
+                        <label for="gateRegEmail">Gmail / Email *</label>
+                        <input type="email" id="gateRegEmail" required maxlength="120" autocomplete="email" placeholder="name@gmail.com">
+                    </div>
+                    <div class="form-field">
+                        <label for="gateRegPhone">Mobile Number *</label>
+                        <input type="tel" id="gateRegPhone" maxlength="16" required autocomplete="tel" placeholder="9876543210">
+                    </div>
+                    <div class="form-field">
+                        <label for="gateRegDob">Date of Birth *</label>
+                        <input type="date" id="gateRegDob" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="gateRegCity">City</label>
+                        <input type="text" id="gateRegCity" maxlength="80" placeholder="e.g., Pune">
+                    </div>
+                    <div class="form-field span-2">
+                        <label for="gateRegPassword">Create Password (min 6 chars) *</label>
+                        <input type="password" id="gateRegPassword" minlength="6" autocomplete="new-password" required placeholder="Choose a secure password">
+                    </div>
+                    <div class="form-field span-2">
+                        <label for="gateRegOtp">6-Digit OTP Verification *</label>
+                        <div class="otp-row">
+                            <input type="text" id="gateRegOtp" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" required>
+                            <button type="button" class="btn btn-soft" id="gateSendOtpBtn">Send OTP</button>
+                        </div>
+                    </div>
+                    <div class="span-2">
+                        <button type="submit" class="btn btn-primary full-width" id="gateRegSubmitBtn">Verify &amp; Continue to Login &rarr;</button>
+                    </div>
+                </form>
+
+                <div class="auth-switch-footer">
+                    Already have an account?
+                    <button type="button" class="inline-link-btn" id="goToLoginFromRegBtn">Sign in here &rarr;</button>
+                    <span class="link-dot" aria-hidden="true">·</span>
+                    <button type="button" class="inline-link-btn" id="goToDoctorLoginFromRegBtn">Doctor Login</button>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- ==================== SCREEN 2: LOGIN INTERFACE ==================== -->
+<div id="screenLogin" class="gate-screen hidden" aria-label="Login">
+    <header class="navbar" role="banner">
+        <div class="container navbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none">
+                        <rect width="36" height="36" rx="11" fill="#0F766E"/>
+                        <path d="M18 9v18M9 18h18" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>SwasthyaCare</strong>
+                    <small>Multi-Specialty Clinic</small>
+                </span>
+            </div>
+            <div class="gate-steps" aria-label="Onboarding steps">
+                <span class="gate-step done"><strong>&#10003;</strong> Create Account</span>
+                <span class="gate-sep" aria-hidden="true">&rsaquo;</span>
+                <span class="gate-step active"><strong>2</strong> Login</span>
+                <span class="gate-sep" aria-hidden="true">&rsaquo;</span>
+                <span class="gate-step"><strong>3</strong> Home</span>
+            </div>
+            <div class="nav-actions">
+                <button type="button" class="btn btn-soft btn-sm" id="goToRegFromLoginTopBtn">Create Account</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-page-main">
+        <div class="container auth-split">
+            <aside class="auth-aside">
+                <span class="hero-eyebrow">Step 2 of 3 · Patient &amp; Doctor Login</span>
+                <h1>Welcome back to SwasthyaCare</h1>
+                <p class="auth-aside-sub">
+                    Sign in with your mobile number or Gmail to jump straight to the clinic home page,
+                    book 24×7 slots, or manage your Doctor Dashboard.
+                </p>
+                <div class="auth-highlights">
+                    <div class="auth-highlight-item">
+                        <span class="auth-hi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 6l-7.2 7.2L5 9.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <div>
+                            <strong>Book multiple slots easily</strong>
+                            <small>All your visits stay synced under one patient login.</small>
+                        </div>
+                    </div>
+                    <div class="auth-highlight-item">
+                        <span class="auth-hi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7h6M7 10h6M7 13h4" stroke-linecap="round"/></svg>
+                        </span>
+                        <div>
+                            <strong>Instant prescriptions &amp; receipts</strong>
+                            <small>View and print directly from your phone anytime.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="auth-hours-note">Open 24×7 · All Days · Single Unified App</div>
+            </aside>
+
+            <section class="auth-card" aria-label="Sign in form">
+                <div class="auth-card-head">
+                    <h2>Sign In</h2>
+                    <p>Step 2: Choose your role and sign in to open the home page.</p>
+                </div>
+
+                <div class="role-switcher" role="tablist" aria-label="Select account role">
+                    <button type="button" class="role-tab active" data-role="PATIENT" id="gateRolePatient">Patient Login</button>
+                    <button type="button" class="role-tab" data-role="DOCTOR" id="gateRoleDoctor">Doctor Login</button>
+                </div>
+
+                <div id="gateLoginError" class="alert-banner alert-error hidden" role="alert"></div>
+                <div id="gateLoginInfo" class="alert-banner alert-success hidden" role="status"></div>
+
+                <form id="gatePatientLoginForm" class="stack-form">
+                    <div class="form-field">
+                        <label for="gatePatIdentifier">Mobile Number or Gmail *</label>
+                        <input type="text" id="gatePatIdentifier" autocomplete="username" required placeholder="e.g., 9845011101 or rahul.verma@example.in">
+                    </div>
+                    <div class="form-field">
+                        <label for="gatePatPassword">Password *</label>
+                        <input type="password" id="gatePatPassword" autocomplete="current-password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width" id="gatePatLoginBtn">Sign In &amp; Open Home &rarr;</button>
+
+                    <div class="demo-box">
+                        <span>Quick demo patient (click to fill):</span>
+                        <div class="demo-box-actions">
+                            <button type="button" class="sample-chip" id="gateFillPatEmail">rahul.verma@example.in</button>
+                            <button type="button" class="sample-chip" id="gateFillPatPhone">9845011101</button>
+                        </div>
+                        <small>Default password: <code>patient123</code></small>
+                    </div>
+                </form>
+
+                <form id="gateDoctorLoginForm" class="stack-form hidden">
+                    <div class="form-field">
+                        <label for="gateDocIdentifier">Doctor Mobile Number or Gmail *</label>
+                        <input type="text" id="gateDocIdentifier" autocomplete="username" required placeholder="e.g., 9820111201 or rajesh.kulkarni@swasthyacare.in">
+                    </div>
+                    <div class="form-field">
+                        <label for="gateDocPassword">Password *</label>
+                        <input type="password" id="gateDocPassword" autocomplete="current-password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width" id="gateDocLoginBtn">Sign In to Doctor Dashboard &rarr;</button>
+
+                    <div class="demo-box">
+                        <span>Quick demo doctor (click to fill):</span>
+                        <div class="demo-box-actions">
+                            <button type="button" class="sample-chip" id="gateFillDocEmail">Dr. Rajesh Kulkarni (Email)</button>
+                            <button type="button" class="sample-chip" id="gateFillDocPhone">9820111201 (Mobile)</button>
+                        </div>
+                        <small>Default password: <code>doctor123</code></small>
+                    </div>
+                </form>
+
+                <div class="auth-switch-footer">
+                    New patient?
+                    <button type="button" class="inline-link-btn" id="goToRegFromLoginBtn">&larr; Create an account</button>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- ==================== SCREEN 3: MAIN CLINIC HOME APP ==================== -->
+<div id="screenHome" class="app-shell hidden">
 
 <!-- ==================== STICKY NAVBAR ==================== -->
 <header class="navbar" role="banner">
@@ -73,10 +329,10 @@
                 </div>
             </div>
 
-            <!-- Guest Auth Triggers (separate Login & Create Account pages) -->
+            <!-- Guest Auth Triggers (switch screens inside single URL) -->
             <div class="guest-auth-btns" id="guestAuthBtns">
-                <a href="/login.html" class="btn btn-soft btn-sm" id="openLoginBtn" style="text-decoration:none;">Login</a>
-                <a href="/register.html" class="btn btn-primary btn-sm" id="openRegisterBtn" style="text-decoration:none;">Create Account</a>
+                <button type="button" class="btn btn-soft btn-sm" id="openLoginBtn">Login</button>
+                <button type="button" class="btn btn-primary btn-sm" id="openRegisterBtn">Create Account</button>
             </div>
 
             <!-- Logged-in User Chip + Logout -->
@@ -610,6 +866,8 @@
 <!-- Toast Feedback -->
 <div class="toast hidden" id="toastBanner" role="status" aria-live="polite"></div>
 
-<script src="/js/app.js?v=20261228"></script>
+</div><!-- /#screenHome -->
+
+<script src="/js/app.js?v=20261229"></script>
 </body>
 </html>

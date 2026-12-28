@@ -31,21 +31,255 @@
     const $ = (id) => document.getElementById(id);
 
     document.addEventListener('DOMContentLoaded', async () => {
+        if ($('gateRegDob')) $('gateRegDob').max = formatDateISO(new Date());
         bindEvents();
+        bindGateEvents();
         renderSimulatedQr();
-        await restoreSession();
-        loadSpecialties();
-        loadDoctors();
-        loadNotifications();
-        setInterval(loadNotifications, 60000);
 
-        // Honor deep-link hashes coming back from /login.html
-        if (window.location.hash === '#doctor-dashboard' && isDoctor()) {
+        // Check existing session: logged-in users go straight to Home/Doctor Dashboard;
+        // new visitors start at Screen 1: Create Account -> Screen 2: Login -> Screen 3: Home!
+        await restoreSession();
+        if (isDoctor()) {
+            showScreen('home');
             switchView('doctorDashboard');
-        } else if (window.location.hash === '#appointments') {
-            switchView('appointments');
+            loadSpecialties();
+            loadDoctors();
+            loadNotifications();
+        } else if (isPatient()) {
+            showScreen('home');
+            switchView(window.location.hash === '#appointments' ? 'appointments' : 'doctors');
+            loadSpecialties();
+            loadDoctors();
+            loadNotifications();
+        } else {
+            showScreen('register');
         }
+        setInterval(() => {
+            if (state.currentUser) loadNotifications();
+        }, 60000);
     });
+
+    // ==================== SINGLE-URL SCREEN SWITCHER ====================
+    // Screens: 'register' (Step 1) -> 'login' (Step 2) -> 'home' (Step 3)
+    function showScreen(screenName) {
+        $('screenRegister').classList.toggle('hidden', screenName !== 'register');
+        $('screenLogin').classList.toggle('hidden', screenName !== 'login');
+        $('screenHome').classList.toggle('hidden', screenName !== 'home');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function bindGateEvents() {
+        $('goToLoginFromRegTopBtn').addEventListener('click', () => {
+            switchGateRole('PATIENT');
+            clearGateBanners();
+            showScreen('login');
+        });
+        $('goToLoginFromRegBtn').addEventListener('click', () => {
+            switchGateRole('PATIENT');
+            clearGateBanners();
+            showScreen('login');
+        });
+        $('goToDoctorLoginFromRegBtn').addEventListener('click', () => {
+            switchGateRole('DOCTOR');
+            clearGateBanners();
+            showScreen('login');
+        });
+        $('goToRegFromLoginTopBtn').addEventListener('click', () => {
+            clearGateBanners();
+            showScreen('register');
+        });
+        $('goToRegFromLoginBtn').addEventListener('click', () => {
+            clearGateBanners();
+            showScreen('register');
+        });
+
+        $('openLoginBtn').addEventListener('click', () => {
+            switchGateRole('PATIENT');
+            clearGateBanners();
+            showScreen('login');
+        });
+        $('openRegisterBtn').addEventListener('click', () => {
+            clearGateBanners();
+            showScreen('register');
+        });
+
+        $('gateRolePatient').addEventListener('click', () => switchGateRole('PATIENT'));
+        $('gateRoleDoctor').addEventListener('click', () => switchGateRole('DOCTOR'));
+
+        $('gateSendOtpBtn').addEventListener('click', handleGateSendOtp);
+        $('gateRegisterForm').addEventListener('submit', handleGateRegister);
+        $('gatePatientLoginForm').addEventListener('submit', handleGatePatientLogin);
+        $('gateDoctorLoginForm').addEventListener('submit', handleGateDoctorLogin);
+
+        $('gateFillPatEmail').addEventListener('click', () => {
+            $('gatePatIdentifier').value = 'rahul.verma@example.in';
+            $('gatePatPassword').value = 'patient123';
+            clearGateBanners();
+        });
+        $('gateFillPatPhone').addEventListener('click', () => {
+            $('gatePatIdentifier').value = '9845011101';
+            $('gatePatPassword').value = 'patient123';
+            clearGateBanners();
+        });
+        $('gateFillDocEmail').addEventListener('click', () => {
+            $('gateDocIdentifier').value = 'rajesh.kulkarni@swasthyacare.in';
+            $('gateDocPassword').value = 'doctor123';
+            clearGateBanners();
+        });
+        $('gateFillDocPhone').addEventListener('click', () => {
+            $('gateDocIdentifier').value = '9820111201';
+            $('gateDocPassword').value = 'doctor123';
+            clearGateBanners();
+        });
+    }
+
+    function switchGateRole(role) {
+        clearGateBanners();
+        $('gateRolePatient').classList.toggle('active', role === 'PATIENT');
+        $('gateRoleDoctor').classList.toggle('active', role === 'DOCTOR');
+        $('gatePatientLoginForm').classList.toggle('hidden', role !== 'PATIENT');
+        $('gateDoctorLoginForm').classList.toggle('hidden', role !== 'DOCTOR');
+    }
+
+    function clearGateBanners() {
+        ['gateRegError', 'gateRegSuccess', 'gateLoginError', 'gateLoginInfo'].forEach((id) => {
+            const el = $(id);
+            if (el) el.classList.add('hidden');
+        });
+    }
+
+    function showGateMsg(id, msg) {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+    }
+
+    async function handleGateSendOtp() {
+        clearGateBanners();
+        const phone = $('gateRegPhone').value.trim();
+        const email = $('gateRegEmail').value.trim();
+        const identifier = phone || email;
+        if (!identifier) {
+            showGateMsg('gateRegError', 'Please enter your mobile number or Gmail before requesting an OTP.');
+            return;
+        }
+        const btn = $('gateSendOtpBtn');
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        try {
+            const res = await apiJson('/api/auth/send-otp', {
+                method: 'POST',
+                body: JSON.stringify({ identifier, email, phone })
+            });
+            showGateMsg('gateRegSuccess', `Demo OTP sent: ${res.demoOtp} (valid for ${res.expiresInMinutes} mins — also logged in server console)`);
+            $('gateRegOtp').focus();
+        } catch (err) {
+            showGateMsg('gateRegError', err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Send OTP';
+        }
+    }
+
+    async function handleGateRegister(e) {
+        e.preventDefault();
+        clearGateBanners();
+        const btn = $('gateRegSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Creating account…';
+        try {
+            const user = await apiJson('/api/auth/register-patient', {
+                method: 'POST',
+                body: JSON.stringify({
+                    fullName: $('gateRegFullName').value.trim(),
+                    email: $('gateRegEmail').value.trim(),
+                    phone: $('gateRegPhone').value.trim(),
+                    dateOfBirth: $('gateRegDob').value,
+                    city: $('gateRegCity').value.trim(),
+                    password: $('gateRegPassword').value,
+                    otpCode: $('gateRegOtp').value.trim()
+                })
+            });
+
+            // Explicit Create Account -> Login -> Home flow:
+            // end the auto-created session so user signs in cleanly on Screen 2
+            try { await apiJson('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+            applyUserSession(null);
+
+            const prefillEmail = user.email || $('gateRegEmail').value.trim();
+            $('gateRegisterForm').reset();
+            switchGateRole('PATIENT');
+            $('gatePatIdentifier').value = prefillEmail;
+            $('gatePatPassword').value = '';
+            showGateMsg('gateLoginInfo', `Account created for ${user.name}! Now please sign in below to open the clinic home page.`);
+            showScreen('login');
+            $('gatePatPassword').focus();
+        } catch (err) {
+            showGateMsg('gateRegError', err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Verify & Continue to Login →';
+        }
+    }
+
+    async function handleGatePatientLogin(e) {
+        e.preventDefault();
+        clearGateBanners();
+        const btn = $('gatePatLoginBtn');
+        btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        try {
+            const user = await apiJson('/api/auth/login/patient', {
+                method: 'POST',
+                body: JSON.stringify({
+                    identifier: $('gatePatIdentifier').value.trim(),
+                    password: $('gatePatPassword').value
+                })
+            });
+            applyUserSession(user);
+            showScreen('home');
+            switchView('doctors');
+            loadSpecialties();
+            loadDoctors();
+            loadNotifications();
+            showToast(`Welcome, ${user.name}!`);
+        } catch (err) {
+            showGateMsg('gateLoginError', err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Sign In & Open Home →';
+        }
+    }
+
+    async function handleGateDoctorLogin(e) {
+        e.preventDefault();
+        clearGateBanners();
+        const btn = $('gateDocLoginBtn');
+        btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        try {
+            const user = await apiJson('/api/auth/login/doctor', {
+                method: 'POST',
+                body: JSON.stringify({
+                    identifier: $('gateDocIdentifier').value.trim(),
+                    password: $('gateDocPassword').value
+                })
+            });
+            applyUserSession(user);
+            showScreen('home');
+            switchView('doctorDashboard');
+            loadSpecialties();
+            loadDoctors();
+            loadNotifications();
+            showToast(`Welcome, ${user.name}!`);
+        } catch (err) {
+            showGateMsg('gateLoginError', err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Sign In to Doctor Dashboard →';
+        }
+    }
 
     // ==================== EVENT BINDING ====================
     function bindEvents() {
@@ -301,14 +535,13 @@
     }
 
     function openAuthModal(role = 'PATIENT', mode = 'login') {
+        clearGateBanners();
         if (mode === 'register') {
-            window.location.href = '/register.html';
+            showScreen('register');
             return;
         }
-        const next = (role === 'PATIENT' && $('viewAppointments') && !$('viewAppointments').classList.contains('hidden'))
-            ? '&next=appointments'
-            : '';
-        window.location.href = `/login.html?role=${encodeURIComponent(role)}${next}`;
+        switchGateRole(role === 'DOCTOR' ? 'DOCTOR' : 'PATIENT');
+        showScreen('login');
     }
 
     async function handleLogout() {
@@ -321,8 +554,12 @@
         state.doctorAppointments = [];
         applyUserSession(null);
         $('patientAppointmentsResult').innerHTML =
-            '<div class="empty-card"><p>Log in as a patient (or enter your email above) to view your appointments and prescriptions.</p></div>';
-        switchView('doctors');
+            '<div class="empty-card"><p>Sign in to view your appointments and prescriptions.</p></div>';
+        $('gatePatPassword').value = '';
+        $('gateDocPassword').value = '';
+        switchGateRole('PATIENT');
+        clearGateBanners();
+        showScreen('login');
         showToast('You have been logged out safely.');
     }
 
