@@ -22,12 +22,13 @@ public class NotificationDao {
      * Marks scheduled reminders due today or earlier as SENT (called by background scheduler).
      */
     public int markDueRemindersAsSent(LocalDate today) {
-        String sql = "UPDATE Notification n "
-                + "INNER JOIN Appointment a ON n.appointment_id = a.appointment_id "
-                + "SET n.status = 'SENT' "
-                + "WHERE n.status = 'SCHEDULED' "
-                + "  AND n.scheduled_date <= ? "
-                + "  AND a.status = 'BOOKED'";
+        String sql = "UPDATE Notification "
+                + "SET status = 'SENT' "
+                + "WHERE status = 'SCHEDULED' "
+                + "  AND scheduled_date <= ? "
+                + "  AND appointment_id IN ("
+                + "      SELECT appointment_id FROM Appointment WHERE status = 'BOOKED'"
+                + "  )";
         return jdbcTemplate.update(sql, Date.valueOf(today));
     }
 
@@ -48,7 +49,7 @@ public class NotificationDao {
                 + "WHERE a.status = 'BOOKED' "
                 + "  AND n.scheduled_date <= ? "
                 + (hasEmail ? "  AND LOWER(p.email) = LOWER(?) " : "")
-                + "ORDER BY (n.scheduled_date <= ?) DESC, a.start_time ASC "
+                + "ORDER BY CASE WHEN n.scheduled_date <= ? THEN 0 ELSE 1 END ASC, a.start_time ASC "
                 + "LIMIT 30";
 
         Object[] params = hasEmail

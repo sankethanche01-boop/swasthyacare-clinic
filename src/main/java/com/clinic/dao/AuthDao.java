@@ -118,11 +118,20 @@ public class AuthDao {
         }
         int patientId = key.intValue();
 
-        jdbcTemplate.update(
-                "INSERT IGNORE INTO PatientPhone (patient_id, phone) VALUES (?, ?)",
+        String trimmedPhone = req.getPhone().trim();
+        Integer phoneExists = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM PatientPhone WHERE patient_id = ? AND phone = ?",
+                Integer.class,
                 patientId,
-                req.getPhone().trim()
+                trimmedPhone
         );
+        if (phoneExists == null || phoneExists == 0) {
+            jdbcTemplate.update(
+                    "INSERT INTO PatientPhone (patient_id, phone) VALUES (?, ?)",
+                    patientId,
+                    trimmedPhone
+            );
+        }
 
         AuthUser user = new AuthUser();
         user.setId(patientId);

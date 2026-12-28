@@ -42,6 +42,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Embedded H2 (MySQL compatibility mode) used only when spring.profiles.active=demo -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- BCrypt password hashing only (no auto-configured HTTP security filter chain) -->
         <dependency>
             <groupId>org.springframework.security</groupId>

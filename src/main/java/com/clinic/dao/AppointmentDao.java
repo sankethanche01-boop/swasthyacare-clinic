@@ -148,16 +148,13 @@ public class AppointmentDao {
             conn.setAutoCommit(false);
 
             try {
-                // 1. Acquire pessimistic row lock on Doctor to serialize bookings per doctor
-                String lockDoctorSql = "SELECT d.doctor_id, d.first_name, d.last_name, d.consultation_fee, "
-                        + "d.room_number, d.active, s.specialty_name "
-                        + "FROM Doctor d "
-                        + "INNER JOIN Specialty s ON d.specialty_id = s.specialty_id "
-                        + "WHERE d.doctor_id = ? "
-                        + "FOR UPDATE";
+                // 1. Acquire pessimistic row lock on Doctor (single-table lock works cleanly in MySQL 8.0 and H2)
+                String lockDoctorSql = "SELECT doctor_id, first_name, last_name, specialty_id, consultation_fee, "
+                        + "room_number, active FROM Doctor WHERE doctor_id = ? FOR UPDATE";
 
                 String doctorName;
-                String specialtyName;
+                int specialtyId;
+                String specialtyName = "";
                 String roomNumber;
                 BigDecimal consultationFee;
 
@@ -171,20 +168,29 @@ public class AppointmentDao {
                             throw new SlotAlreadyBookedException("This doctor is currently not accepting appointments.");
                         }
                         doctorName = "Dr. " + rs.getString("first_name") + " " + rs.getString("last_name");
-                        specialtyName = rs.getString("specialty_name");
+                        specialtyId = rs.getInt("specialty_id");
                         roomNumber = rs.getString("room_number") != null ? rs.getString("room_number") : "Main Desk";
                         consultationFee = rs.getBigDecimal("consultation_fee");
                     }
                 }
 
-                // 2. Check for overlapping appointment slots for THIS doctor only
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT specialty_name FROM Specialty WHERE specialty_id = ?")) {
+                    ps.setInt(1, specialtyId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            specialtyName = rs.getString("specialty_name");
+                        }
+                    }
+                }
+
+                // 2. Check for overlapping appointment slots for THIS doctor only (serialized by Doctor row FOR UPDATE lock above)
                 String overlapSql = "SELECT COUNT(*) FROM Appointment "
                         + "WHERE doctor_id = ? "
                         + "  AND status <> 'CANCELLED' "
                         + "  AND start_time >= ? "
                         + "  AND start_time < ? "
-                        + "  AND end_time > ? "
-                        + "FOR UPDATE";
+                        + "  AND end_time > ?";
 
                 try (PreparedStatement ps = conn.prepareStatement(overlapSql)) {
                     ps.setInt(1, req.getDoctorId());
@@ -236,11 +242,25 @@ public class AppointmentDao {
                 }
 
                 if (req.getPhone() != null && !req.getPhone().isBlank()) {
-                    String insertPhoneSql = "INSERT IGNORE INTO PatientPhone (patient_id, phone) VALUES (?, ?)";
-                    try (PreparedStatement ps = conn.prepareStatement(insertPhoneSql)) {
-                        ps.setInt(1, patientId);
-                        ps.setString(2, req.getPhone().trim());
-                        ps.executeUpdate();
+                    String trimmedPhone = req.getPhone().trim();
+                    boolean exists = false;
+                    try (PreparedStatement checkPs = conn.prepareStatement(
+                            "SELECT COUNT(*) FROM PatientPhone WHERE patient_id = ? AND phone = ?")) {
+                        checkPs.setInt(1, patientId);
+                        checkPs.setString(2, trimmedPhone);
+                        try (ResultSet rs = checkPs.executeQuery()) {
+                            if (rs.next() && rs.getInt(1) > 0) {
+                                exists = true;
+                            }
+                        }
+                    }
+                    if (!exists) {
+                        try (PreparedStatement ps = conn.prepareStatement(
+                                "INSERT INTO PatientPhone (patient_id, phone) VALUES (?, ?)")) {
+                            ps.setInt(1, patientId);
+                            ps.setString(2, trimmedPhone);
+                            ps.executeUpdate();
+                        }
                     }
                 }
 
