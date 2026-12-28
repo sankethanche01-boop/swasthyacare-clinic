@@ -137,6 +137,7 @@
         try {
             res = await fetch(url, {
                 credentials: 'same-origin',
+                cache: 'no-store',
                 headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
                 ...options
             });
