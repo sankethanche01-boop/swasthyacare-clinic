@@ -1,0 +1,17 @@
+{
+  "name": "SwasthyaCare Multi-Specialty Clinic",
+  "short_name": "SwasthyaCare",
+  "description": "Book 24x7 doctor consultations, pay fees, get reminders, and view digital prescriptions on your phone.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "/images/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
