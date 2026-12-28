@@ -9,10 +9,10 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Date;
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -102,7 +102,7 @@ public class AuthDao {
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(con -> {
-            PreparedStatement ps = con.prepareStatement(insertPatientSql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = con.prepareStatement(insertPatientSql, new String[]{"patient_id"});
             ps.setString(1, firstName);
             ps.setString(2, lastName);
             ps.setString(3, (req.getCity() == null || req.getCity().isBlank()) ? null : req.getCity().trim());
@@ -112,11 +112,11 @@ public class AuthDao {
             return ps;
         }, keyHolder);
 
-        Number key = keyHolder.getKey();
-        if (key == null) {
+        Integer generatedId = extractKey(keyHolder, "patient_id");
+        if (generatedId == null) {
             throw new IllegalStateException("Could not create patient account.");
         }
-        int patientId = key.intValue();
+        int patientId = generatedId;
 
         String trimmedPhone = req.getPhone().trim();
         Integer phoneExists = jdbcTemplate.queryForObject(
@@ -205,5 +205,24 @@ public class AuthDao {
         }, trimmed, trimmed, phoneSuffix);
 
         return rows.stream().findFirst();
+    }
+
+    private Integer extractKey(KeyHolder keyHolder, String keyName) {
+        Map<String, Object> keys = keyHolder.getKeys();
+        if (keys != null && !keys.isEmpty()) {
+            for (Map.Entry<String, Object> entry : keys.entrySet()) {
+                if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(keyName)
+                        && entry.getValue() instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+            if (keys.size() == 1) {
+                Object only = keys.values().iterator().next();
+                if (only instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+        }
+        return null;
     }
 }

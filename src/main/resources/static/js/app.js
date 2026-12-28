@@ -280,6 +280,7 @@
             $('navApptCount').classList.add('hidden');
         }
 
+        $('tabAppointments').classList.toggle('hidden', isDoctor());
         $('tabDoctorDashboard').classList.toggle('hidden', !isDoctor());
         $('patientSignedInBanner').classList.toggle('hidden', !isPatient());
         $('patientLookupForm').classList.toggle('hidden', isPatient());
@@ -414,7 +415,7 @@
             return `
                 <article class="doctor-card">
                     <div class="doc-card-top">
-                        <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(doc.displayName || ('Dr. ' + doc.fullName))}" class="doc-avatar" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';">
+                        <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(doc.displayName || ('Dr. ' + doc.fullName))}" class="doc-avatar" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';">
                         <div class="doc-card-identity">
                             <span class="specialty-badge">${escapeHtml(shortSpec)}</span>
                             <h3>${escapeHtml(doc.displayName || ('Dr. ' + doc.firstName + ' ' + doc.lastName))}</h3>
@@ -801,7 +802,7 @@
         `;
         const reminderText = booking.notificationMessage
             || `Reminder: Your consultation with ${receipt.doctorName || booking.doctorName} is scheduled on ${formatDateTimeDisplay(receipt.appointmentStartTime || booking.startTime)} in Room ${receipt.roomNumber || booking.roomNumber}.`;
-        $('receiptReminderBox').innerHTML = `<strong>Scheduled Reminder:</strong> ${escapeHtml(reminderText)}`;
+        $('receiptReminderBox').innerHTML = `<strong>Scheduled Reminder:</strong> ${escapeHtml(stripReminderPrefix(reminderText))}`;
     }
 
     // ==================== MY APPOINTMENTS & PRESCRIPTIONS ====================
@@ -904,7 +905,7 @@
 
                 ${appt.notificationMessage ? `
                     <div class="appt-reminder-strip">
-                        <span><strong>Reminder:</strong> ${escapeHtml(appt.notificationMessage)}</span>
+                        <span><strong>Reminder:</strong> ${escapeHtml(stripReminderPrefix(appt.notificationMessage))}</span>
                         <span class="meta-chip">${escapeHtml(appt.notificationStatus || 'SCHEDULED')}</span>
                     </div>
                 ` : ''}
@@ -1161,7 +1162,9 @@
 
             const list = $('notifList');
             if (!alerts.length) {
-                list.innerHTML = '<div class="notif-empty">All caught up! No upcoming reminders right now.</div>';
+                list.innerHTML = isPatient() || isDoctor()
+                    ? '<div class="notif-empty">All caught up! No upcoming reminders right now.</div>'
+                    : '<div class="notif-empty">Sign in to view your personal consultation reminders.</div>';
                 return;
             }
 
@@ -1300,6 +1303,10 @@
         toast.classList.remove('hidden');
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    function stripReminderPrefix(msg) {
+        return String(msg ?? '').replace(/^Reminder:\s*/i, '');
     }
 
     function escapeHtml(str) {

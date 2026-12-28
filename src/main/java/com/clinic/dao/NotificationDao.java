@@ -33,10 +33,20 @@ public class NotificationDao {
     }
 
     public List<NotificationAlert> findUpcomingAlerts(int lookaheadDays, String emailFilter) {
+        return findUpcomingAlerts(lookaheadDays, emailFilter, null);
+    }
+
+    public List<NotificationAlert> findUpcomingAlertsForDoctor(int lookaheadDays, Integer doctorId) {
+        return findUpcomingAlerts(lookaheadDays, null, doctorId);
+    }
+
+    private List<NotificationAlert> findUpcomingAlerts(int lookaheadDays, String emailFilter, Integer doctorIdFilter) {
         LocalDate endDate = LocalDate.now().plusDays(lookaheadDays);
         LocalDate today = LocalDate.now();
 
         boolean hasEmail = emailFilter != null && !emailFilter.isBlank();
+        boolean hasDoctor = doctorIdFilter != null;
+
         String sql = "SELECT n.notification_id, n.appointment_id, "
                 + "CONCAT(p.first_name, ' ', p.last_name) AS patient_name, p.email AS patient_email, "
                 + "CONCAT('Dr. ', d.first_name, ' ', d.last_name) AS doctor_name, "
@@ -49,12 +59,15 @@ public class NotificationDao {
                 + "WHERE a.status = 'BOOKED' "
                 + "  AND n.scheduled_date <= ? "
                 + (hasEmail ? "  AND LOWER(p.email) = LOWER(?) " : "")
+                + (hasDoctor ? "  AND a.doctor_id = ? " : "")
                 + "ORDER BY CASE WHEN n.scheduled_date <= ? THEN 0 ELSE 1 END ASC, a.start_time ASC "
                 + "LIMIT 30";
 
-        Object[] params = hasEmail
-                ? new Object[]{Date.valueOf(endDate), emailFilter.trim(), Date.valueOf(today)}
-                : new Object[]{Date.valueOf(endDate), Date.valueOf(today)};
+        java.util.List<Object> paramList = new java.util.ArrayList<>();
+        paramList.add(Date.valueOf(endDate));
+        if (hasEmail) paramList.add(emailFilter.trim());
+        if (hasDoctor) paramList.add(doctorIdFilter);
+        paramList.add(Date.valueOf(today));
 
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
             NotificationAlert alert = new NotificationAlert();
@@ -74,7 +87,7 @@ public class NotificationDao {
             alert.setStatus(rs.getString("status"));
             alert.setDueToday(scheduledDate != null && !scheduledDate.isAfter(today));
             return alert;
-        }, params);
+        }, paramList.toArray());
     }
 
     public int markAsRead(Integer notificationId) {

@@ -76,6 +76,10 @@ public class NotificationSchedulerService implements DisposableBean {
         }
     }
 
+    public List<NotificationAlert> getAlertsForDoctor(Integer doctorId) {
+        return notificationDao.findUpcomingAlertsForDoctor(lookaheadDays, doctorId);
+    }
+
     public List<NotificationAlert> getAlerts(String emailFilter) {
         if (emailFilter != null && !emailFilter.isBlank()) {
             return notificationDao.findUpcomingAlerts(lookaheadDays, emailFilter.trim());

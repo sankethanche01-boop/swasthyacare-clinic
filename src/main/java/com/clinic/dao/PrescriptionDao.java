@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
@@ -62,18 +61,18 @@ public class PrescriptionDao {
                     + "VALUES (?, ?, ?, ?, NOW())";
             KeyHolder keyHolder = new GeneratedKeyHolder();
             jdbcTemplate.update(con -> {
-                PreparedStatement ps = con.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS);
+                PreparedStatement ps = con.prepareStatement(insertSql, new String[]{"prescription_id"});
                 ps.setInt(1, appointmentId);
                 ps.setString(2, diagnosis);
                 ps.setString(3, notes);
                 ps.setString(4, uploadedFileUrl);
                 return ps;
             }, keyHolder);
-            Number key = keyHolder.getKey();
-            if (key == null) {
+            Integer generatedId = extractKey(keyHolder, "prescription_id");
+            if (generatedId == null) {
                 throw new IllegalStateException("Failed to create prescription record.");
             }
-            prescriptionId = key.intValue();
+            prescriptionId = generatedId;
         } else {
             prescriptionId = existingIds.get(0);
             if (uploadedFileUrl != null) {
@@ -185,5 +184,33 @@ public class PrescriptionDao {
 
         view.setItems(items);
         return Optional.of(view);
+    }
+
+    private Integer extractKey(KeyHolder keyHolder, String keyName) {
+        Map<String, Object> keys = keyHolder.getKeys();
+        if (keys != null && !keys.isEmpty()) {
+            for (Map.Entry<String, Object> entry : keys.entrySet()) {
+                if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(keyName)
+                        && entry.getValue() instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+            if (keys.size() == 1) {
+                Object only = keys.values().iterator().next();
+                if (only instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+        }
+        if (keyHolder.getKeyList().size() == 1) {
+            Map<String, Object> row = keyHolder.getKeyList().get(0);
+            for (Map.Entry<String, Object> entry : row.entrySet()) {
+                if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(keyName)
+                        && entry.getValue() instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+        }
+        return null;
     }
 }

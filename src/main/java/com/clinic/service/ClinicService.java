@@ -235,8 +235,19 @@ public class ClinicService {
             if (isBlank(req.getEmail()) || !EMAIL_PATTERN.matcher(req.getEmail().trim()).matches()) {
                 throw new ValidationException("Please enter a valid email address.");
             }
-            if (isBlank(req.getPhone()) || req.getPhone().replaceAll("\\D", "").length() < 10) {
-                throw new ValidationException("Please enter a valid 10-digit mobile number.");
+            if (isBlank(req.getPhone())) {
+                throw new ValidationException("Please enter a valid 10 to 15 digit mobile number.");
+            }
+            String cleanPhone = req.getPhone().trim();
+            String phoneDigits = cleanPhone.replaceAll("\\D", "");
+            if (cleanPhone.length() > 25 || phoneDigits.length() < 10 || phoneDigits.length() > 15) {
+                throw new ValidationException("Please enter a valid 10 to 15 digit mobile number.");
+            }
+            if (req.getFirstName().trim().length() > 60 || req.getLastName().trim().length() > 60) {
+                throw new ValidationException("Name must be 60 characters or fewer.");
+            }
+            if (req.getEmail().trim().length() > 120) {
+                throw new ValidationException("Email address must be 120 characters or fewer.");
             }
             if (req.getDateOfBirth() == null || req.getDateOfBirth().isAfter(LocalDate.now())) {
                 throw new ValidationException("Please enter a valid date of birth.");
@@ -245,6 +256,8 @@ public class ClinicService {
 
         if (isBlank(req.getReason())) {
             req.setReason("General consultation");
+        } else if (req.getReason().trim().length() > 255) {
+            req.setReason(req.getReason().trim().substring(0, 255));
         }
     }
 

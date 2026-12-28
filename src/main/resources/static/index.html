@@ -252,7 +252,7 @@
             <p>Compassionate everyday healthcare · Open 24×7, All Days (including Sundays &amp; Nights)</p>
         </div>
         <div class="footer-note">
-            Powered by Spring Boot 4.2.1 · JDBC · BCrypt · MySQL 8.0
+            Powered by Spring Boot 4.2.1 · JDBC · BCrypt
         </div>
     </div>
 </footer>
@@ -364,7 +364,7 @@
                 </div>
                 <div class="form-field guest-only">
                     <label for="patPhone">Mobile Number *</label>
-                    <input type="tel" id="patPhone" required placeholder="+91 98765 43210">
+                    <input type="tel" id="patPhone" maxlength="16" required placeholder="+91 98765 43210">
                 </div>
                 <div class="form-field guest-only">
                     <label for="patDob">Date of Birth *</label>
@@ -507,7 +507,7 @@
 
 <!-- ==================== MODAL 3: DOCTOR WRITE / UPLOAD PRESCRIPTION ==================== -->
 <div class="modal-backdrop hidden" id="rxWriteModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="rxWriteTitle">
-    <div class="modal modal-lg">
+    <div class="modal modal-xl">
         <button type="button" class="modal-close" id="closeRxWriteModalBtn" aria-label="Close modal">&times;</button>
 
         <h2 id="rxWriteTitle" class="modal-section-title">Write / Upload Prescription</h2>

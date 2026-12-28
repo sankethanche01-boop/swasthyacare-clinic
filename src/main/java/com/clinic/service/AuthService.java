@@ -102,8 +102,8 @@ public class AuthService {
 
         String phone = req.getPhone() == null ? "" : req.getPhone().trim();
         String digits = phone.replaceAll("\\D", "");
-        if (digits.length() < 10) {
-            throw new ValidationException("Please enter a valid 10-digit mobile number.");
+        if (phone.length() > 25 || digits.length() < 10 || digits.length() > 15) {
+            throw new ValidationException("Please enter a valid 10 to 15 digit mobile number.");
         }
 
         if (req.getDateOfBirth() == null || req.getDateOfBirth().isAfter(LocalDate.now())) {

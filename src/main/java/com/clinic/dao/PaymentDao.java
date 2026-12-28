@@ -7,8 +7,8 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.sql.Timestamp;
+import java.util.Map;
 
 @Repository
 public class PaymentDao {
@@ -25,7 +25,7 @@ public class PaymentDao {
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(con -> {
-            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = con.prepareStatement(sql, new String[]{"payment_id"});
             ps.setInt(1, payment.getInvoiceId());
             ps.setTimestamp(2, Timestamp.valueOf(payment.getPaidAt()));
             ps.setBigDecimal(3, payment.getAmount());
@@ -34,10 +34,38 @@ public class PaymentDao {
             return ps;
         }, keyHolder);
 
-        Number key = keyHolder.getKey();
-        if (key != null) {
-            payment.setPaymentId(key.intValue());
+        Integer generatedId = extractKey(keyHolder, "payment_id");
+        if (generatedId != null) {
+            payment.setPaymentId(generatedId);
         }
         return payment;
+    }
+
+    private Integer extractKey(KeyHolder keyHolder, String keyName) {
+        Map<String, Object> keys = keyHolder.getKeys();
+        if (keys != null && !keys.isEmpty()) {
+            for (Map.Entry<String, Object> entry : keys.entrySet()) {
+                if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(keyName)
+                        && entry.getValue() instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+            if (keys.size() == 1) {
+                Object only = keys.values().iterator().next();
+                if (only instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+        }
+        if (keyHolder.getKeyList().size() == 1) {
+            Map<String, Object> row = keyHolder.getKeyList().get(0);
+            for (Map.Entry<String, Object> entry : row.entrySet()) {
+                if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(keyName)
+                        && entry.getValue() instanceof Number num) {
+                    return num.intValue();
+                }
+            }
+        }
+        return null;
     }
 }
